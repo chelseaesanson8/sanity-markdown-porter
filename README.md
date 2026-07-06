@@ -1,10 +1,9 @@
-# sanity-plugin-sanity-markdown-porter
-
+# sanity-markdown-porter
 
 ## Installation
 
 ```sh
-npm install sanity-plugin-sanity-markdown-porter
+npm install sanity-markdown-porter
 ```
 
 ## Usage
@@ -13,11 +12,11 @@ Add it as a plugin in `sanity.config.ts` (or .js):
 
 ```ts
 import {defineConfig} from 'sanity'
-import {myPlugin} from 'sanity-plugin-sanity-markdown-porter'
+import {markdownPorter} from 'sanity-markdown-porter'
 
 export default defineConfig({
   //...
-  plugins: [myPlugin({})],
+  plugins: [markdownPorter({})],
 })
 ```
 
