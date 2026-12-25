@@ -74,10 +74,10 @@ test('will not publish what the schema refuses', async () => {
 test('warns about a slug that is already used', async () => {
   const {page} = studio
   await openTool(page)
-  await dropFiles(page, [{name: 'a.md', content: '---\ntitle: Saved on Windows\n---\nText'}])
+  await dropFiles(page, [{name: 'a.md', content: '---\ntitle: Five Soups for a Cold Week\n---\nText'}])
   await toMapping(page)
   await page.getByLabel('Document type').selectOption('post')
   await page.getByText('Another Post already uses this slug.').waitFor()
-  await row(page, 'Slug').getByRole('textbox').fill('saved-again')
+  await row(page, 'Slug').getByRole('textbox').fill('five-more-soups')
   await page.getByText('Another Post already uses this slug.').waitFor({state: 'detached'})
 })

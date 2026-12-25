@@ -1,4 +1,5 @@
 import {fileURLToPath} from 'node:url'
+
 import {defineCliConfig} from 'sanity/cli'
 
 const entry = process.env.PORTER_BUILD ? '../dist/index.js' : '../src/index.ts'

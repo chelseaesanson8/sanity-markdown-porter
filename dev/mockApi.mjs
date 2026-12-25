@@ -41,8 +41,8 @@ function seed() {
   store({
     _id: 'post-first',
     _type: 'post',
-    title: 'Saved on Windows',
-    slug: {_type: 'slug', current: 'saved-on-windows'},
+    title: 'Five Soups for a Cold Week',
+    slug: {_type: 'slug', current: 'five-soups-for-a-cold-week'},
   })
 }
 seed()

@@ -110,15 +110,15 @@ export function NoticeList({notices}: {notices: ImportNotice[]}): ReactElement |
   const changed = notices.filter(({level}) => level === 'changed')
   if (notices.length === 0) {
     return (
-      <Note title="Everything in the file is imported." tone="good">
-        <p>Nothing was left out or changed.</p>
+      <Note title="Everything in the file will be imported." tone="good">
+        <p>Nothing is left out or changed.</p>
       </Note>
     )
   }
   return (
     <>
       {leftOut.length > 0 && (
-        <Note title="Not imported" tone="review">
+        <Note title="Will not be imported" tone="review">
           <ul>
             {leftOut.map(({message}, index) => (
               // Two rows can have the same message.
@@ -129,7 +129,7 @@ export function NoticeList({notices}: {notices: ImportNotice[]}): ReactElement |
         </Note>
       )}
       {changed.length > 0 && (
-        <Note title="Imported with changes" tone="plain">
+        <Note title="Changed on the way in" tone="plain">
           <ul>
             {changed.map(({message}) => (
               <li key={message}>{message}</li>

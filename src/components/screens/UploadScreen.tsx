@@ -73,6 +73,7 @@ export function UploadScreen({onRead}: UploadScreenProps): ReactElement {
           <input
             accept=".md"
             aria-label="Markdown file"
+            aria-hidden="true"
             className="mdp-hidden"
             onChange={(event) => {
               readFiles(Array.from(event.currentTarget.files ?? []))

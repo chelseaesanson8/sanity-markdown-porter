@@ -98,7 +98,7 @@ test('explains a blocked remote image, takes an upload instead, and publishes', 
   await page.getByLabel('Upload harbour.svg').last().setInputFiles(svg('harbour.svg'))
 
   await page.getByRole('button', {name: 'Publish', exact: true}).click()
-  await page.getByText('Everything in the file is imported.').waitFor()
+  await page.getByText('Everything in the file will be imported.').waitFor()
   await page.getByRole('button', {name: 'Confirm and publish'}).click()
   await page.getByRole('heading', {name: 'Post published'}).waitFor()
   const document = await documentTitled(title)

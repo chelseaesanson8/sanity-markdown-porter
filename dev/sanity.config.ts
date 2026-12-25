@@ -1,8 +1,8 @@
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
-
 // Points at src/, or at the built package when PORTER_BUILD is set. See sanity.cli.ts.
 import {markdownPorter} from 'sanity-markdown-porter'
+
 import {schemaTypes} from './schemaTypes'
 
 /**

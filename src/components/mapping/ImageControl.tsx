@@ -39,6 +39,7 @@ export function FileButton({
       <input
         accept="image/*"
         aria-label={label ?? text}
+        aria-hidden="true"
         className="mdp-hidden"
         multiple={multiple}
         onChange={(event) => {
