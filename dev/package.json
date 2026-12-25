@@ -1,0 +1,12 @@
+{
+  "name": "porter-test-studio",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "dependencies": {
+    "react": "*",
+    "react-dom": "*",
+    "sanity": "*",
+    "styled-components": "*"
+  }
+}
