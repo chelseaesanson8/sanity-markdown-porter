@@ -2,3 +2,6 @@ dist
 pnpm-lock.yaml
 yarn.lock
 package-lock.json
+test-studio-md-porter
+samples
+.sanity

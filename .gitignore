@@ -64,3 +64,7 @@ test-studio-md-porter
 test-studio-md-porter/node_modules
 test-studio-md-porter/.sanity
 test-studio-md-porter/dist
+# Dev Studio output
+dev/.sanity
+dev/dist
+dev/node_modules

@@ -2,7 +2,8 @@
   "root": true,
   "env": {
     "node": true,
-    "browser": true
+    "browser": true,
+    "es2021": true
   },
   "extends": [
     "sanity",
@@ -11,5 +12,10 @@
     "plugin:react-hooks/recommended",
     "plugin:prettier/recommended",
     "plugin:react/jsx-runtime"
-  ]
+  ],
+  "rules": {
+    // Handlers here are cheap to recreate, and types cover unused props.
+    "react/jsx-no-bind": "off",
+    "react/no-unused-prop-types": "off"
+  }
 }
