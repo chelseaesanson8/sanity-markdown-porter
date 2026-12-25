@@ -1,4 +1,4 @@
-import {readdirSync, readFileSync} from 'node:fs'
+/// <reference types="vite/client" />
 
 import {describe, expect, test} from 'vitest'
 
@@ -18,8 +18,13 @@ import {MarkdownFileError, parseMarkdown} from './parseMarkdown'
 import {typeNamed} from './testSchemas'
 import {findImages, isSpan, isTextBlock} from './toPortableText'
 
-const folder = new URL('../../samples/', import.meta.url)
-const read = (name: string) => readFileSync(new URL(name, folder), 'utf8')
+const contents = import.meta.glob<string>('../../samples/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+const files = Object.keys(contents).map((path) => path.replace('../../samples/', ''))
+const read = (name: string) => contents[`../../samples/${name}`]
 
 const categories: Record<string, string> = {
   herbs: 'cat-herbs',
@@ -69,8 +74,6 @@ const FAILING: Record<string, RegExp> = {
   '21-toml.md': /TOML/,
   '22-empty.md': /empty/,
 }
-
-const files = readdirSync(folder).filter((name) => name.endsWith('.md'))
 
 describe('every sample imports, or fails with a clear message', () => {
   test.each(files)('%s', (name) => {
