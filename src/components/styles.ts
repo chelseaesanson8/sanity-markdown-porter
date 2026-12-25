@@ -40,7 +40,7 @@ export const styles = `
   overflow: clip;
 }
 .mdp-head { padding: 26px 32px 0; }
-.mdp-content { padding: 24px 32px 28px; }
+.mdp-content { padding: 6px 32px 28px; }
 .mdp-foot {
   display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
   position: sticky; bottom: 0; z-index: 2;
@@ -53,7 +53,7 @@ export const styles = `
 .mdp h1:focus { outline: none; }
 .mdp h2 { font-size: 19px; line-height: 1.3; }
 .mdp p { margin: 0; }
-.mdp-lede { font: 15px/1.5 Inter, system-ui, sans-serif; color: var(--mdp-muted); padding-top: 8px; max-width: 62ch; }
+.mdp-lede { font: 15px/1.5 Inter, system-ui, sans-serif; color: var(--mdp-muted); padding-top: 8px; max-width: 62ch; text-wrap: pretty; }
 .mdp-small { font: 13px/1.5 Inter, system-ui, sans-serif; color: var(--mdp-muted); }
 
 /* Steps */
@@ -119,7 +119,10 @@ export const styles = `
 
 .mdp-body { font: 16px/1.65 var(--mdp-serif); color: var(--mdp-ink); overflow-wrap: anywhere; }
 .mdp-body > * + * { margin-top: 0.85em; }
+.mdp-body strong { font-weight: 700; }
+.mdp-body em { font-style: italic; }
 .mdp-body h1, .mdp-body h2, .mdp-body h3, .mdp-body h4, .mdp-body h5, .mdp-body h6 { font-family: var(--mdp-serif); color: var(--mdp-forest); line-height: 1.3; font-weight: 600; margin-bottom: 0; }
+.mdp .mdp-body > * + :is(h1, h2, h3, h4, h5, h6) { margin-top: 1.35em; }
 .mdp-body h1 { font-size: 26px; } .mdp-body h2 { font-size: 21px; } .mdp-body h3 { font-size: 18px; }
 .mdp-body h4, .mdp-body h5, .mdp-body h6 { font-size: 16px; }
 .mdp-body p, .mdp-body li, .mdp-body blockquote { white-space: pre-line; }
@@ -160,7 +163,8 @@ export const styles = `
   width: 100%; box-sizing: border-box; min-height: 34px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--mdp-line);
   background: #fff; color: var(--mdp-ink); font: 14px/1.4 Inter, system-ui, sans-serif;
 }
-textarea.mdp-field { resize: vertical; field-sizing: content; max-height: 130px; }
+textarea.mdp-field { resize: vertical; max-height: 130px; }
+@supports (field-sizing: content) { textarea.mdp-field { field-sizing: content; resize: none; } }
 select.mdp-field { cursor: pointer; }
 .mdp-field:hover { border-color: var(--mdp-sage-line); }
 .mdp-field[aria-invalid='true'] { border-color: var(--mdp-amber-line); }

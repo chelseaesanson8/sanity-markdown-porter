@@ -27,7 +27,7 @@ export function ImageRow({image, actions, bodyTitle}: ImageRowProps): ReactEleme
         <div className="mdp-static">{status === 'ignored' ? 'Nothing' : `Inside ${bodyTitle}`}</div>
       </td>
       <td>
-        <Status review={review} status={status} />
+        <Status label={review ? 'Needs a file' : undefined} review={review} status={status} />
       </td>
     </tr>
   )

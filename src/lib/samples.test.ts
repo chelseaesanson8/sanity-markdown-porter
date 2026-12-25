@@ -136,7 +136,7 @@ describe('details', () => {
   })
 
   test.each([
-    ['07-ambiguous-date.md', /two ways/],
+    ['07-ambiguous-date.md', /March 4 or April 3/],
     ['08-impossible-date.md', /not a real calendar date/],
   ])('%s asks the editor', (name, message) => {
     const {document, problems, notices} = run(name)

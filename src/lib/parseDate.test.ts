@@ -26,7 +26,7 @@ test('keeps times and time zones', () => {
 })
 
 test.each([
-  ['03/04/2026', /2026-03-04 or 2026-04-03/],
+  ['03/04/2026', /March 4 or April 3, 2026/],
   ['2026-02-30', /not a real calendar date/],
   ['someday', /not a date/],
   ['2026-03-14 25:00', /time that does not exist/],

@@ -1,7 +1,13 @@
 import {CheckmarkIcon} from '@sanity/icons/Checkmark'
 import {Spinner} from '@sanity/ui'
 import {type ReactElement, useEffect, useState} from 'react'
-import {type SanityDocument, useCurrentUser, useWorkspace, validateDocument} from 'sanity'
+import {
+  type SanityDocument,
+  useCurrentUser,
+  useWorkspace,
+  validateDocument,
+  type ValidationMarker,
+} from 'sanity'
 import {useIntentLink} from 'sanity/router'
 
 import {findTitleField} from '../../lib/autoMapper'
@@ -41,6 +47,34 @@ interface Issue {
   message: string
 }
 
+const UNCHECKED: Issue = {
+  level: 'warning',
+  message: 'The document could not be checked against your schema. Check it in the editor.',
+}
+
+/**
+ * Sanity validates in idle callbacks, and Chromium can stop running those after a click until
+ * something else happens on the page. Drawing frames while we wait keeps them coming. Resolves to
+ * null when validation takes too long.
+ */
+async function finishValidation<T>(validation: Promise<T>): Promise<T | null> {
+  let frame = 0
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const draw = () => {
+    frame = requestAnimationFrame(draw)
+  }
+  draw()
+  const timeout = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), 15000)
+  })
+  try {
+    return await Promise.race([validation, timeout])
+  } finally {
+    cancelAnimationFrame(frame)
+    clearTimeout(timer)
+  }
+}
+
 /** Runs the Studio's own validation on the document before it exists. Null while it runs. */
 function useValidation(built: BuiltDocument, type: DocumentTypeInfo): Issue[] | null {
   const workspace = useWorkspace()
@@ -60,7 +94,7 @@ function useValidation(built: BuiltDocument, type: DocumentTypeInfo): Issue[] | 
       _createdAt: now,
       _updatedAt: now,
     }
-    validateDocument({
+    const validation = validateDocument({
       document,
       workspace,
       currentUser,
@@ -68,19 +102,18 @@ function useValidation(built: BuiltDocument, type: DocumentTypeInfo): Issue[] | 
       // Links were looked up already, and the images are not uploaded yet.
       getDocumentExists: async () => true,
     })
+    const toIssue = ({level, message, path}: ValidationMarker): Issue => {
+      const field = type.fields.find(({name}) => name === path[0])
+      return {
+        level: level === 'error' ? 'error' : 'warning',
+        message: field ? `${field.title}: ${message}` : message,
+      }
+    }
+    finishValidation(validation)
       .then((markers) =>
-        markers
-          .filter(({level}) => level !== 'info')
-          .map(({level, message, path}): Issue => {
-            const field = type.fields.find(({name}) => name === path[0])
-            return {
-              level: level === 'error' ? 'error' : 'warning',
-              message: field ? `${field.title}: ${message}` : message,
-            }
-          }),
+        markers ? markers.filter(({level}) => level !== 'info').map(toIssue) : [UNCHECKED],
       )
-      // Validation is a courtesy here. The editor runs it again on the real document.
-      .catch(() => [])
+      .catch(() => [UNCHECKED])
       .then((next) => {
         if (!cancelled) setIssues({built, issues: next})
       })
@@ -263,6 +296,11 @@ export function ConfirmScreen(props: ConfirmScreenProps): ReactElement {
           {isWorking && (
             <span className="mdp-row mdp-small" role="status">
               <Spinner size={1} /> {state.message}
+            </span>
+          )}
+          {isPublish && !issues && (
+            <span className="mdp-small" role="status">
+              Checking against your schema…
             </span>
           )}
           <PorterButton

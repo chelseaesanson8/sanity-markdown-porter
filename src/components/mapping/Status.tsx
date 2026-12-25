@@ -11,7 +11,14 @@ const LABELS: Record<RowStatus, string> = {
   ignored: 'Ignored',
 }
 
-export function Status({status, review}: {status: RowStatus; review?: boolean}): ReactElement {
+interface StatusProps {
+  status: RowStatus
+  review?: boolean
+  /** Replaces the usual word, such as when a file is needed. */
+  label?: string
+}
+
+export function Status({status, review, label}: StatusProps): ReactElement {
   const needsReview = status === 'unmatched' || review
   if (status === 'ignored') {
     return (
@@ -24,7 +31,7 @@ export function Status({status, review}: {status: RowStatus; review?: boolean}):
   return (
     <span className="mdp-status" data-tone={needsReview ? 'review' : 'mapped'}>
       {needsReview ? <WarningOutlineIcon /> : <CheckmarkIcon />}
-      {needsReview && status === 'mapped' ? 'Check this' : LABELS[status]}
+      {label ?? (needsReview && status === 'mapped' ? 'Check this' : LABELS[status])}
     </span>
   )
 }

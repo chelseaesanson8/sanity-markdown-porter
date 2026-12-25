@@ -3,6 +3,21 @@ export type DateResult =
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 
+const LONG_MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+
 const pad = (value: number): string => String(value).padStart(2, '0')
 
 interface Parts {
@@ -32,8 +47,12 @@ function readDay(text: string): Parts | {reason: string} | null {
     if (first === second) return {year, month: first, day: second}
     if (first > 12) return {year, month: second, day: first}
     if (second > 12) return {year, month: first, day: second}
-    const options = `${year}-${pad(first)}-${pad(second)} or ${year}-${pad(second)}-${pad(first)}`
-    return {reason: `This date can be read two ways: ${options}. Type the one you mean.`}
+    const day = (month: number, date: number) => `${LONG_MONTHS[month - 1]} ${date}`
+    const [one, two] = [day(first, second), day(second, first)]
+    const example = `${year}-${pad(first)}-${pad(second)}`
+    return {
+      reason: `This could be ${one} or ${two}, ${year}. Type the one you mean, such as ${example}.`,
+    }
   }
   return null
 }
