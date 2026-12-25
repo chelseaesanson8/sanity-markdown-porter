@@ -178,12 +178,13 @@ export function useReferences(
   return {lookup, isLoading: missing.length > 0, error}
 }
 
-/** Whether another document of this type already uses the slug. */
+/** Whether another document of this type already uses the slug. This import's own does not count. */
 export function useSlugTaken(
   client: SanityClient,
   typeName: string | undefined,
   field: string | undefined,
   slug: string,
+  importId: string,
 ): boolean {
   const [taken, setTaken] = useState<string | null>(null)
   useEffect(() => {
@@ -192,8 +193,8 @@ export function useSlugTaken(
     const timer = setTimeout(() => {
       client
         .fetch<number>(
-          `count(*[_type == $type && @[${JSON.stringify(field)}].current == $slug])`,
-          {type: typeName, slug},
+          `count(*[_type == $type && @[${JSON.stringify(field)}].current == $slug && !(_id in $own)])`,
+          {type: typeName, slug, own: [importId, `drafts.${importId}`]},
           {perspective: 'raw'},
         )
         .then((count) => {
@@ -206,6 +207,6 @@ export function useSlugTaken(
       cancelled = true
       clearTimeout(timer)
     }
-  }, [client, typeName, field, slug])
+  }, [client, typeName, field, slug, importId])
   return slug !== '' && taken === slug
 }

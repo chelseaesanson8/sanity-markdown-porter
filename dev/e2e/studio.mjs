@@ -81,7 +81,16 @@ export function row(page, label) {
   return page.locator(`tr[data-row="${label}"]`)
 }
 
-export async function documentTitled(title) {
+export async function documentsTitled(title) {
   const documents = await fetch(`${API}/mock/documents`).then((response) => response.json())
-  return documents.find((document) => document.title === title || document.name === title)
+  return documents.filter((document) => document.title === title || document.name === title)
+}
+
+export async function documentTitled(title) {
+  return (await documentsTitled(title))[0]
+}
+
+/** Changes the stand-in dataset directly, as another person working in the Studio would. */
+export async function mutate(...mutations) {
+  await fetch(`${API}/v1/data/mutate/test`, {method: 'POST', body: JSON.stringify({mutations})})
 }

@@ -4,6 +4,7 @@
  */
 import {randomUUID} from 'node:crypto'
 import {createServer} from 'node:http'
+
 import {evaluate, parse} from 'groq-js'
 
 const PORT = Number(process.env.MOCK_API_PORT ?? 3345)
@@ -21,7 +22,7 @@ const user = {
 const documents = new Map()
 const assets = new Map()
 const listeners = new Set()
-/** Set over HTTP by tests, to answer the next new document of one type with an error. */
+/** Set over HTTP by tests, to answer the next new document of one type with an error, or not at all. */
 let failNext = null
 let listenerCount = 0
 
@@ -189,8 +190,8 @@ async function handle(request, response) {
   }
   if (path === '/mock/documents') return reply(200, [...documents.values()])
   if (path === '/mock/fail-next') {
-    const {type, status, message} = Object.fromEntries(url.searchParams)
-    failNext = {type, status: Number(status), message}
+    const {type, status, message, lostReply} = Object.fromEntries(url.searchParams)
+    failNext = {type, status: Number(status), message, lostReply: lostReply === 'true'}
     return reply(200, failNext)
   }
   if (path.startsWith('/images/')) {
@@ -232,8 +233,14 @@ async function handle(request, response) {
   if (path.startsWith('/data/mutate/') || path.startsWith('/data/actions/')) {
     const body = JSON.parse(await readBody(request))
     if (failNext && body.mutations?.some(({create}) => create?._type === failNext.type)) {
-      const {status, message} = failNext
+      const {status, message, lostReply} = failNext
       failNext = null
+      if (lostReply) {
+        mutate(body.mutations)
+        // Headers first: Chromium sends a request again by itself if the connection closes before them.
+        response.writeHead(200, {'content-type': 'application/json', 'content-length': 1000})
+        return response.write('{', () => request.socket.destroy())
+      }
       return reply(status, {statusCode: status, error: 'Error', message})
     }
     const result = mutate(body.mutations ?? [])

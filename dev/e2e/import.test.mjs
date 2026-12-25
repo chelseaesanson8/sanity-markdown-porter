@@ -1,10 +1,13 @@
 import {afterAll, beforeAll, expect, test} from 'vitest'
+
 import {
   API,
   BLOCKED_IMAGE,
+  documentsTitled,
   documentTitled,
   drawing,
   dropFiles,
+  mutate,
   openStudio,
   openTool,
   row,
@@ -122,6 +125,47 @@ test('keeps the mapping when Sanity refuses, and works on a second try', async (
   await page.getByRole('button', {name: 'Confirm and create draft'}).click()
   await page.getByRole('heading', {name: 'Note draft created'}).waitFor()
   expect(await documentTitled(name)).toMatchObject({text: 'Text'})
+})
+
+test('a draft whose reply was lost is found again, with the edits made to it', async () => {
+  const {page} = studio
+  const name = `Lost reply ${Date.now()}`
+  await openTool(page)
+  await dropFiles(page, [{name: 'note.md', content: `---\nname: ${name}\n---\n\nText`}])
+  await toMapping(page)
+  await page.getByLabel('Document type').selectOption('note')
+  await page.getByRole('button', {name: 'Import as draft'}).click()
+  await fetch(`${API}/mock/fail-next?type=note&lostReply=true`)
+  await page.getByRole('button', {name: 'Confirm and create draft'}).click()
+  await page.getByText('The connection to Sanity was lost while creating the draft.').waitFor()
+  expect(await page.getByText('Nothing was created').count()).toBe(0)
+
+  const saved = await documentTitled(name)
+  await mutate({patch: {id: saved._id, set: {text: 'Edited by someone else'}}})
+  await page.getByRole('button', {name: 'Confirm and create draft'}).click()
+  await page.getByRole('heading', {name: 'Note draft was already created'}).waitFor()
+  await page.getByText(/An earlier try had already saved it/).waitFor()
+  expect(await documentsTitled(name)).toMatchObject([
+    {_id: saved._id, text: 'Edited by someone else'},
+  ])
+})
+
+test('publishing again after a lost reply is not blocked by its own slug', async () => {
+  const {page} = studio
+  const title = `Lost publish ${Date.now()}`
+  await openTool(page)
+  await dropFiles(page, [{name: 'post.md', content: `---\ntitle: ${title}\n---\n\nText`}])
+  await toMapping(page)
+  await page.getByRole('button', {name: 'Publish', exact: true}).click()
+  await fetch(`${API}/mock/fail-next?type=post&lostReply=true`)
+  await page.getByRole('button', {name: 'Confirm and publish'}).click()
+  await page.getByText('The connection to Sanity was lost while publishing.').waitFor()
+
+  await page.getByRole('button', {name: 'Back'}).click()
+  await page.getByRole('button', {name: 'Publish', exact: true}).click()
+  await page.getByRole('button', {name: 'Confirm and publish'}).click()
+  await page.getByRole('heading', {name: 'Post was already published'}).waitFor()
+  expect(await documentsTitled(title)).toHaveLength(1)
 })
 
 test('the browser reported no errors from the plugin', () => {

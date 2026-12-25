@@ -13,7 +13,7 @@ import {
   suggestType,
   wantedReferences,
 } from '../lib/buildDocument'
-import {createDocument, describeError, ImportError} from '../lib/createDocument'
+import {createDocument, createId, describeError, ImportError} from '../lib/createDocument'
 import {describeSchema, type SchemaLike} from '../lib/describeSchema'
 import {cleanImageSource} from '../lib/images'
 import {findImages, type FoundImage} from '../lib/toPortableText'
@@ -45,6 +45,7 @@ function Porter({
   const [featuredSrc, setFeaturedSrc] = useState<string | null>(null)
   const [action, setAction] = useState<ImportAction>(config.defaultAction)
   const [importState, setImportState] = useState<ImportState>({status: 'idle'})
+  const [importId, setImportId] = useState(createId)
   const uploaded = useRef<Record<string, string>>({})
   const page = useRef<HTMLDivElement>(null)
 
@@ -84,7 +85,7 @@ function Porter({
 
   const slugText = findSlugText(rows, type)
   const slugField = rows.find((row) => row.source === 'slug' && !row.ignored)?.target
-  const isSlugTaken = useSlugTaken(client, type.name, slugField ?? undefined, slugText)
+  const isSlugTaken = useSlugTaken(client, type.name, slugField ?? undefined, slugText, importId)
 
   const built = useMemo(
     () =>
@@ -142,6 +143,7 @@ function Porter({
     const suggested = suggestType(file, types, config.aliases) ?? types[0]
     imageActions.reset()
     uploaded.current = {}
+    setImportId(createId())
     setFeaturedSrc(null)
     setParsed(file)
     setTypeName(suggested.name)
@@ -210,15 +212,16 @@ function Porter({
     if (!built || importState.status === 'working') return
     setImportState({status: 'working', message: 'Starting'})
     try {
-      const id = await createDocument({
+      const saved = await createDocument({
         client,
+        id: importId,
         built,
         images,
         action,
         uploaded: uploaded.current,
         onProgress: (message) => setImportState({status: 'working', message}),
       })
-      setImportState({status: 'done', id})
+      setImportState({status: 'done', saved})
       page.current?.scrollTo({top: 0})
     } catch (cause) {
       const error = cause instanceof ImportError ? cause : describeError(cause, 'importing')
@@ -283,12 +286,14 @@ function Porter({
               action={action}
               built={built}
               images={images}
+              importId={importId}
               onBack={() => goTo('map')}
               onConfirm={handleConfirm}
               onRestart={() => goTo('upload')}
               referenceNames={referenceNames}
               state={importState}
               type={type}
+              types={types}
             />
           )}
         </Card>

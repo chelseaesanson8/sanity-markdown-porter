@@ -12,7 +12,7 @@ import {useIntentLink} from 'sanity/router'
 
 import {findTitleField} from '../../lib/autoMapper'
 import {type BuiltDocument, PENDING_ASSET, resolveAssets} from '../../lib/buildDocument'
-import type {ImportError} from '../../lib/createDocument'
+import type {ImportError, SavedDocument} from '../../lib/createDocument'
 import type {
   DocumentTypeInfo,
   FieldInfo,
@@ -27,13 +27,15 @@ export type ImportState =
   | {status: 'idle'}
   | {status: 'working'; message: string}
   | {status: 'failed'; error: ImportError}
-  | {status: 'done'; id: string}
+  | {status: 'done'; saved: SavedDocument}
 
 interface ConfirmScreenProps {
   built: BuiltDocument
   type: DocumentTypeInfo
+  types: DocumentTypeInfo[]
   images: Record<string, ImageState>
   action: ImportAction
+  importId: string
   /** Titles of linked documents, by id. */
   referenceNames: Record<string, string>
   state: ImportState
@@ -76,7 +78,11 @@ async function finishValidation<T>(validation: Promise<T>): Promise<T | null> {
 }
 
 /** Runs the Studio's own validation on the document before it exists. Null while it runs. */
-function useValidation(built: BuiltDocument, type: DocumentTypeInfo): Issue[] | null {
+function useValidation(
+  built: BuiltDocument,
+  type: DocumentTypeInfo,
+  importId: string,
+): Issue[] | null {
   const workspace = useWorkspace()
   const currentUser = useCurrentUser()
   const [issues, setIssues] = useState<{built: BuiltDocument; issues: Issue[]} | null>(null)
@@ -89,7 +95,8 @@ function useValidation(built: BuiltDocument, type: DocumentTypeInfo): Issue[] | 
     const now = new Date().toISOString()
     const document: SanityDocument = {
       ...resolveAssets(built.document, assetIds),
-      _id: 'drafts.markdown-porter-preview',
+      // The real ID, so a slug saved by an earlier try of this import does not count as taken.
+      _id: `drafts.${importId}`,
       _rev: 'preview',
       _createdAt: now,
       _updatedAt: now,
@@ -120,7 +127,7 @@ function useValidation(built: BuiltDocument, type: DocumentTypeInfo): Issue[] | 
     return () => {
       cancelled = true
     }
-  }, [built, type, workspace, currentUser])
+  }, [built, type, importId, workspace, currentUser])
 
   return issues?.built === built ? issues.issues : null
 }
@@ -205,14 +212,15 @@ function DocumentPreview(
 }
 
 function Done(props: {
-  id: string
-  type: DocumentTypeInfo
-  action: ImportAction
+  saved: SavedDocument
+  types: DocumentTypeInfo[]
   onRestart: () => void
 }): ReactElement {
-  const {id, type, action, onRestart} = props
-  const {onClick, href} = useIntentLink({intent: 'edit', params: {id, type: type.name}})
-  const isPublished = action === 'publish'
+  const {saved, types, onRestart} = props
+  const {id, type, isPublished, existed} = saved
+  const {onClick, href} = useIntentLink({intent: 'edit', params: {id, type}})
+  const title = types.find(({name}) => name === type)?.title ?? type
+  const already = existed ? 'was already ' : ''
   return (
     <div className="mdp-content">
       <div className="mdp-done">
@@ -226,8 +234,16 @@ function Done(props: {
               : 'Only people with access to this Studio can see it. Publish it from the editor when it is ready.'
           }
         >
-          {isPublished ? `${type.title} published` : `${type.title} draft created`}
+          {isPublished ? `${title} ${already}published` : `${title} draft ${already}created`}
         </ScreenTitle>
+        {existed && (
+          <Note title="An earlier try had already saved it." tone="review">
+            <p>
+              No second copy was made, and the document was left as it is. Anything you changed here
+              after that try is not in it.
+            </p>
+          </Note>
+        )}
         <div className="mdp-row">
           <PorterButton onClick={onRestart} text="Import another file" />
           <a className="mdp-link-button" href={href} onClick={onClick}>
@@ -240,10 +256,10 @@ function Done(props: {
 }
 
 export function ConfirmScreen(props: ConfirmScreenProps): ReactElement {
-  const {built, type, action, state, onBack, onConfirm, onRestart} = props
-  const issues = useValidation(built, type)
+  const {built, type, types, action, importId, state, onBack, onConfirm, onRestart} = props
+  const issues = useValidation(built, type, importId)
   if (state.status === 'done') {
-    return <Done action={action} id={state.id} onRestart={onRestart} type={type} />
+    return <Done onRestart={onRestart} saved={state.saved} types={types} />
   }
 
   const isPublish = action === 'publish'
