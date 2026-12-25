@@ -122,8 +122,11 @@ function coerceUrl(text: string): Coerced {
   return {problem: `"${text}" is not a full web address, such as https://example.com.`}
 }
 
+/** The name a single link is looked up by. Not split, since names can have commas: "Vale, Robin". */
+export const referenceName = (text: string): string => cleanItem(text)
+
 function coerceReference(text: string, field: FieldInfo, options: CoerceOptions): Coerced {
-  const name = cleanItem(text)
+  const name = referenceName(text)
   const id = options.lookupReference(field.referenceTo ?? [], name)
   if (id === undefined) return {}
   if (id === null) {

@@ -8,7 +8,7 @@ import type {
   PortableBlock,
 } from '../types'
 import {autoMap, findBodyField, findTitleField, isBodyField} from './autoMapper'
-import {coerceValue, type ReferenceLookup, splitList} from './coerceValue'
+import {coerceValue, type ReferenceLookup, referenceName, splitList} from './coerceValue'
 import {cleanImageSource} from './images'
 import {slugify} from './slugify'
 import {createKey, fitToSchema, parseBody, type ParsedBody, toPlainText} from './toPortableText'
@@ -267,8 +267,8 @@ export function wantedReferences(
   return rows.flatMap((row) => {
     const field = type.fields.find((item) => item.name === row.target)
     if (row.ignored || !field?.referenceTo?.length) return []
-    const all = splitList(row.text)
-    const names = field.kind === 'reference' ? splitList(row.text.replace(/[,;\n]/g, ' ')) : all
+    const names =
+      field.kind === 'reference' ? [referenceName(row.text)].filter(Boolean) : splitList(row.text)
     return names.length > 0 ? [{types: field.referenceTo, names}] : []
   })
 }

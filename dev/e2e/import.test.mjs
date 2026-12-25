@@ -168,6 +168,22 @@ test('publishing again after a lost reply is not blocked by its own slug', async
   expect(await documentsTitled(title)).toHaveLength(1)
 })
 
+test('an author with a comma in the name is linked, or reported', async () => {
+  const {page} = studio
+  await mutate({createOrReplace: {_id: 'author-ana', _type: 'author', name: 'Reyes, Ana'}})
+  await openTool(page)
+  await dropFiles(page, [
+    {name: 'post.md', content: '---\ntitle: Comma\nauthor: "Vale, Robin"\n---\n\nText'},
+  ])
+  await toMapping(page)
+  await row(page, 'author').getByText('"Vale, Robin" was not found in Sanity').waitFor()
+  await row(page, 'author').getByRole('textbox').fill('Reyes, Ana')
+  await row(page, 'author').getByText('Mapped').waitFor()
+  await page.getByRole('button', {name: 'Import as draft'}).and(page.locator(':enabled')).click()
+  await page.getByLabel('Import summary').waitFor()
+  await page.getByText('Reyes, Ana').waitFor()
+})
+
 test('the browser reported no errors from the plugin', () => {
   expect(studio.errors.filter((error) => /markdown-porter|\/src\/|mdp/.test(error))).toEqual([])
 })
