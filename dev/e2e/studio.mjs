@@ -1,7 +1,7 @@
 /** Shared browser setup: the test Studio, cut off from every address except the local mock. */
 import {chromium} from 'playwright'
 
-export const STUDIO = 'http://localhost:3344'
+export const STUDIO = process.env.PORTER_STUDIO_URL ?? 'http://localhost:3344'
 export const API = 'http://localhost:3345'
 /** Shows its images, but does not allow copying them. */
 export const BLOCKED_IMAGE = 'http://localhost:3346/harbour.svg'
