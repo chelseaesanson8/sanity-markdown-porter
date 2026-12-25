@@ -3,7 +3,7 @@ import {type DragEvent, type ReactElement, useRef, useState} from 'react'
 
 import {MarkdownFileError, readMarkdownFile} from '../../lib/parseMarkdown'
 import type {ParsedMarkdown} from '../../types'
-import {PorterIcon} from '../PorterIcon'
+import {FileToFieldsIcon} from '../FileToFieldsIcon'
 import {Note, PorterButton, ScreenTitle} from '../ui'
 
 interface UploadScreenProps {
@@ -62,7 +62,7 @@ export function UploadScreen({onRead}: UploadScreenProps): ReactElement {
         </ScreenTitle>
 
         <div className="mdp-drop" data-over={isOver} data-testid="mdp-drop">
-          {isReading ? <Spinner /> : <PorterIcon />}
+          {isReading ? <Spinner /> : <FileToFieldsIcon />}
           <h2>{isOver ? 'Let go to read the file' : 'Drop a .md file here'}</h2>
           <PorterButton
             disabled={isReading}

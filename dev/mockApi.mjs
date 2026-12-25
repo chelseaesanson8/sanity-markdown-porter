@@ -266,6 +266,9 @@ async function handle(request, response) {
   }
   if (path.endsWith('/datasets')) return reply(200, [{name: 'test', aclMode: 'public'}])
   if (path.endsWith('/features')) return reply(200, [])
+  // Without these two, opening the Studio's menu on a narrow screen crashes the Studio.
+  if (path.endsWith('/user-applications')) return reply(200, [])
+  if (path.endsWith('/grants')) return reply(200, {})
 
   if (path.startsWith('/data/history/')) return reply(200, {events: [], nextCursor: ''})
   if (path.includes('/keyvalue/')) return reply(200, [])

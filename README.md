@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/logo-for-dark.svg">
+  <img alt="Markdown Porter" src="assets/logo-for-light.svg" width="420">
+</picture>
+
 # sanity-markdown-porter
 
 Most content teams don't write in Sanity. They write in Notion, in Obsidian, or wherever their thinking happens, and then someone copies it over, field by field.
